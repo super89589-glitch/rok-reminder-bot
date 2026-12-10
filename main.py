@@ -6,13 +6,13 @@ from aiogram.filters import Command
 from aiogram.types import FSInputFile
 
 TOKEN = os.getenv("BOT_TOKEN")
-PERSONAL_CHAT_ID = os.getenv("CHAT_ID")
-GROUP_CHAT_ID = "-5323164639"
+PERSONAL_CHAT_ID = os.getenv("CHAT_ID")          # chat personale
+GROUP_CHAT_ID = "-5323164639"                    # chat del gruppo
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# Filtra chat_id validi (ignora None se la variabile d'ambiente non è impostata)
+# Invia sia alla chat personale che al gruppo (ignora None se manca la variabile)
 CHAT_IDS = [cid for cid in [PERSONAL_CHAT_ID, GROUP_CHAT_ID] if cid]
 
 photos = [
