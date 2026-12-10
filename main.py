@@ -6,24 +6,41 @@ from aiogram.filters import Command
 from aiogram.types import FSInputFile
 
 TOKEN = os.getenv("BOT_TOKEN")
-PERSONAL_CHAT_ID = os.getenv("CHAT_ID")          # chat personale
-GROUP_CHAT_ID = "-5323164639"                    # chat del gruppo
+PERSONAL_CHAT_ID = os.getenv("CHAT_ID")
+GROUP_CHAT_ID = "-5323164639"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# Invia sia alla chat personale che al gruppo (ignora None se manca la variabile)
 CHAT_IDS = [cid for cid in [PERSONAL_CHAT_ID, GROUP_CHAT_ID] if cid]
 
+# Immagini in ordine con gli eventi
 photos = [
-    "grok_1796866095547.jpg",
-    "grok_1796866145392.jpg",
-    "grok_1796866147525.jpg",
-    "grok_1796866156954.jpg",
-    "grok_1796866202942.jpg",
-    "grok_1796866207126.jpg",
-    "grok_1796866209031.jpg",
-    "grok_1796866212538.jpg",
+    "aoo.jpg",
+    "goldhead.jpg",
+    "egghammer.jpg",
+    "ark.jpg",
+    "olympia.jpg",
+    "mge_infantry.jpg",
+    "mystique.jpg",
+    "wheel.jpg",
+    "golden.jpg",
+    "ceroli.jpg",
+    "dhalruk.jpg",
+    "aoo.jpg",
+    "goldhead.jpg",
+    "egghammer.jpg",
+    "reserve.jpg",
+    "ark.jpg",
+    "mge_archer.jpg",
+    "wheel.jpg",
+    "gems.jpg",
+    "ceroli.jpg",
+    "armament.jpg",
+    "aoo.jpg",
+    "goldhead.jpg",
+    "egghammer.jpg",
+    "ark.jpg",
 ]
 
 events = [
@@ -67,11 +84,16 @@ async def cmd_start(message: types.Message):
 
 @dp.message(Command("events"))
 async def cmd_events(message: types.Message):
-    text = "📅 События на месяц:\n\n"
-    for event in events:
+    await message.answer("📅 События на месяц:")
+    for i, event in enumerate(events):
         date_str = event["start"].strftime("%d.%m.%Y")
-        text += f"• {event['name']} — {date_str}\n"
-    await message.answer(text)
+        caption = f"• {event['name']} — {date_str}"
+        photo_name = photos[i % len(photos)]
+        try:
+            photo = FSInputFile(photo_name)
+            await message.answer_photo(photo=photo, caption=caption)
+        except Exception as e:
+            await message.answer(f"{caption}\n(Errore foto: {e})")
 
 async def check_reminders():
     while True:
@@ -79,7 +101,6 @@ async def check_reminders():
         for i, event in enumerate(events):
             key = f"{event['name']}_{event['start'].date()}"
             reminder_time = event["start"] - timedelta(hours=24)
-
             if key not in sent and reminder_time <= now < reminder_time + timedelta(minutes=15):
                 photo_name = photos[i % len(photos)]
                 for chat_id in CHAT_IDS:
