@@ -10,7 +10,6 @@ CHAT_ID = os.getenv("CHAT_ID")
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# Картинки, которые уже загружены
 photos = [
     "grok_1796866095547.jpg",
     "grok_1796866145392.jpg",
@@ -56,12 +55,12 @@ async def check_reminders():
     while True:
         now = datetime.utcnow()
         for i, event in enumerate(events):
-            key = f"{event['name']}_{event['start'].date()}"
+            key = event["name"] + "_" + str(event["start"].date())
             reminder_time = event["start"] - timedelta(hours=24)
 
             if key not in sent and reminder_time <= now < reminder_time + timedelta(minutes=15):
                 try:
-                    photo_name = photos[i % len(photos)]  # берём картинку по кругу
+                    photo_name = photos[i % len(photos)]
                     photo = FSInputFile(photo_name)
                     await bot.send_photo(
                         chat_id=CHAT_ID,
@@ -69,9 +68,9 @@ async def check_reminders():
                         caption=event["text"]
                     )
                     sent.add(key)
-                    print(f"Отправлено: {event['name']}")
+                    print("Отправлено:", event["name"])
                 except Exception as e:
-                    print(f"Ошибка {event['name']}: {e}")
+                    print("Ошибка", event["name"], ":", e)
         await asyncio.sleep(60)
 
 async def main():
