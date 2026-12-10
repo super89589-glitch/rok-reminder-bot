@@ -6,10 +6,14 @@ from aiogram.filters import Command
 from aiogram.types import FSInputFile
 
 TOKEN = os.getenv("BOT_TOKEN")
-CHAT_ID = os.getenv("CHAT_ID")
+PERSONAL_CHAT_ID = os.getenv("CHAT_ID")  # твой личный ID
+GROUP_CHAT_ID = "-5323164639"            # ID группы
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
+
+# Список чатов, куда отправлять напоминания
+CHAT_IDS = [PERSONAL_CHAT_ID, GROUP_CHAT_ID]
 
 photos = [
     "grok_1796866095547.jpg",
@@ -56,7 +60,7 @@ sent = set()
 async def cmd_start(message: types.Message):
     await message.answer(
         "Привет, Правитель!\n\n"
-        "Я буду напоминать тебе о событиях RoK за 24 часа до начала.\n\n"
+        "Я буду напоминать о событиях RoK за 24 часа до начала.\n\n"
         "Команды:\n"
         "/events — показать все события на месяц"
     )
@@ -77,18 +81,19 @@ async def check_reminders():
             reminder_time = event["start"] - timedelta(hours=24)
 
             if key not in sent and reminder_time <= now < reminder_time + timedelta(minutes=15):
-                try:
-                    photo_name = photos[i % len(photos)]
-                    photo = FSInputFile(photo_name)
-                    await bot.send_photo(
-                        chat_id=CHAT_ID,
-                        photo=photo,
-                        caption=event["text"]
-                    )
-                    sent.add(key)
-                    print("Отправлено:", event["name"])
-                except Exception as e:
-                    print("Ошибка", event["name"], ":", e)
+                photo_name = photos[i % len(photos)]
+                for chat_id in CHAT_IDS:
+                    try:
+                        photo = FSInputFile(photo_name)
+                        await bot.send_photo(
+                            chat_id=chat_id,
+                            photo=photo,
+                            caption=event["text"]
+                        )
+                    except Exception as e:
+                        print(f"Ошибка отправки в {chat_id}: {e}")
+                sent.add(key)
+                print("Отправлено:", event["name"])
         await asyncio.sleep(60)
 
 async def main():
