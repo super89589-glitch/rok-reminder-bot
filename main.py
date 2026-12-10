@@ -6,13 +6,12 @@ from aiogram.filters import Command
 from aiogram.types import FSInputFile
 
 TOKEN = os.getenv("BOT_TOKEN")
-PERSONAL_CHAT_ID = os.getenv("CHAT_ID")  # твой личный ID
-GROUP_CHAT_ID = "-5323164639"            # ID группы
+PERSONAL_CHAT_ID = os.getenv("CHAT_ID")
+GROUP_CHAT_ID = "-5323164639"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-# Список чатов, куда отправлять напоминания
 CHAT_IDS = [PERSONAL_CHAT_ID, GROUP_CHAT_ID]
 
 photos = [
