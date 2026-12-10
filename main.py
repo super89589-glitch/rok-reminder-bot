@@ -1,7 +1,8 @@
 import asyncio
 import os
 from datetime import datetime, timedelta
-from aiogram import Bot, Dispatcher
+from aiogram import Bot, Dispatcher, types
+from aiogram.filters import Command
 from aiogram.types import FSInputFile
 
 TOKEN = os.getenv("BOT_TOKEN")
@@ -50,6 +51,23 @@ events = [
 ]
 
 sent = set()
+
+@dp.message(Command("start"))
+async def cmd_start(message: types.Message):
+    await message.answer(
+        "Привет, Правитель!\n\n"
+        "Я буду напоминать тебе о событиях RoK за 24 часа до начала.\n\n"
+        "Команды:\n"
+        "/events — показать все события на месяц"
+    )
+
+@dp.message(Command("events"))
+async def cmd_events(message: types.Message):
+    text = "📅 События на месяц:\n\n"
+    for event in events:
+        date_str = event["start"].strftime("%d.%m.%Y")
+        text += f"• {event['name']} — {date_str}\n"
+    await message.answer(text)
 
 async def check_reminders():
     while True:
